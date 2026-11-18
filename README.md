@@ -40,16 +40,24 @@ The table is reproduced, all **348 of 348 cells**, by one program that seeds Num
 in this order (`replay.py` has the exact stream positions):
 
 ```python
+import numpy as np
+
 np.random.seed(42)
-# ... draws that are not in the table (see "Not explained") ...
-gender = np.array(["Male"] * 36 + ["Female"] * 22);  np.random.shuffle(gender)
-# ...
-alt = np.random.randint(25, 80, 58)
-ast = np.random.randint(20, 70, 58)
-ggt = np.random.randint(15, 85, 58)
-# ...
-age = np.random.normal(47, 10, 58).astype(int)       # integer part
-bmi = np.random.normal(26, 3, 58).round(1)
+# Draws that are not in the table (stand-ins: 1,492 single 32-bit words before the gender shuffle)
+np.random.randint(0, 2**32, size=1492, dtype=np.uint32)
+gender = np.array(["Male"] * 36 + ["Female"] * 22);  np.random.shuffle(gender)   # Gender
+# Draws between the gender shuffle and ALT (572 words)
+np.random.randint(0, 2**32, size=572, dtype=np.uint32)
+alt = np.random.randint(25, 80, 58)                  # ALT (U/L)
+ast = np.random.randint(20, 70, 58)                  # AST (U/L)
+ggt = np.random.randint(15, 85, 58)                  # GGT (U/L)
+# Draws between GGT and age (456 words)
+np.random.randint(0, 2**32, size=456, dtype=np.uint32)
+age = np.random.normal(47, 10, 58).astype(int)       # Age, integer part
+bmi = np.random.normal(26, 3, 58).round(1)           # BMI, one decimal
+
+for i in range(58):
+    print(f"Patient_{i + 1:02d}", age[i], gender[i], bmi[i], alt[i], ast[i], ggt[i])
 ```
 
 - **Gender: 58 of 58.** A shuffle of exactly 36 "Male" and 22 "Female". The counts are the ones
